@@ -1,25 +1,41 @@
 # JP Paper & Packaging Industries
 
-This is the plain HTML, CSS and JavaScript version of the JP Papers website. It does not use React, Vite or a frontend build step.
+Static HTML, CSS and JavaScript storefront. There is no React or Vite build.
 
-## Render
+## Render deployment
 
-Create or update a Render Blueprint from `render.yaml`. The `jp-papers` service is a static site with the repository root as its publish directory. The optional `jp-papers-api` service is retained for the existing `/health` endpoint; the website sends authentication, quote, contact and order data directly to Firebase.
+The `jp-papers` static service publishes the repository root. The `jp-papers-api` Node service runs from `backend/`.
 
-If you already have a Render static service, update its build command to `echo "Static site ready"` and publish directory to `.`. Do not use `dist`.
+## Firebase setup
 
-## Firebase
+1. Enable Email/Password under Firebase Authentication.
+2. Create the Firestore database and enable Firebase Storage.
+3. Deploy `firestore.rules` and `storage.rules` with the Firebase CLI.
+4. Keep the Firebase web configuration in `firebase-config.js`. It is public client configuration, not an admin credential.
 
-The public web app configuration is in `firebase-config.js`. It is expected to be public. Do not put Firebase Admin service-account keys in this file or in Git.
+## Secure first admin setup
 
-Enable Email/Password in Firebase Authentication. Create a Firestore database and deploy `firestore.rules`. Deploy `storage.rules` if artwork uploads are required.
+1. Create the admin user in Firebase Authentication with the exact email that will be set as `ADMIN_EMAIL`.
+2. Set `adminEmail` in `firebase-config.js` to the exact admin email. Create that account and complete the email verification link before admin activation.
+3. Create a Firebase service account JSON from Firebase project settings / service accounts. Keep the JSON private.
+4. In Render, set `FIREBASE_SERVICE_ACCOUNT` to the complete JSON, `ADMIN_EMAIL` to the verified admin email, and `ADMIN_BOOTSTRAP_SECRET` to a long random secret.
+5. Redeploy the API. Sign in with the verified admin account, open Account, enter the bootstrap secret once, then activate admin access. The backend checks the Firebase ID token, verified email, allowlisted email and secret before setting the Firebase custom claim `admin: true`.
+6. Sign out and back in if the browser does not refresh the claim.
 
-Guest quote, contact and order requests are written to `submissions`. Account profiles are stored under `users/{uid}`. Artwork attachments require a signed-in user and are stored under `enquiries/{uid}/`.
+Do not put the service account JSON or bootstrap secret in GitHub, frontend files, or chat. Admin panel access is based on the Firebase custom claim and Firestore rules, not merely on matching an email in browser code.
+
+## Admin panel
+
+The admin panel supports product drafts/publishing, customer records, order/enquiry status updates and company-wide announcements. Import the starter catalogue as drafts from Admin > Overview, review each item and publish only accurate listings.
 
 ## Product images
 
-The current product images are served from the included `products/` directory. To move them to Cloudinary, the project needs the correct Cloudinary account and upload preset; no credentials or upload preset were included in the source archive, so this version does not pretend those images are remotely hosted.
+Product listings accept an image URL. Existing images remain local in `products/`. Moving all images to Cloudinary requires the correct Cloudinary cloud name and an unsigned upload preset. Do not expose a Cloudinary API secret in frontend code.
+
+## Notifications
+
+Company announcements are shown in the Notifications page. Account-specific notifications can be stored under `users/{uid}/notifications/{notificationId}` by trusted admin workflows.
 
 ## Local preview
 
-Serve this folder with any static HTTP server. Opening `index.html` directly as a `file://` URL is not supported because the app uses ES modules and Firebase SDK modules over HTTPS.
+Serve the repository folder with a static web server. Do not open `index.html` using `file://`; the app uses JavaScript modules and Firebase SDK imports.

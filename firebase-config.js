@@ -7,3 +7,5 @@ export const firebaseConfig = {
   appId: '1:342264790992:web:6e06ff5b109ec287f0c3d5',
   measurementId: 'G-WXN3DPV623'
 };
+
+export const adminEmail = 'tencentkrafton59@gmail.com';

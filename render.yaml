@@ -12,6 +12,12 @@ services:
         value: "22"
       - key: ALLOWED_ORIGINS
         value: https://jp-papers.onrender.com
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_BOOTSTRAP_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
 
   - type: web
     runtime: static
