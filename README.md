@@ -1,64 +1,25 @@
-# JP Papers — React, Firebase and Render
+# JP Paper & Packaging Industries
 
-## Included
-- Existing React/Vite storefront and product catalogue retained.
-- Firebase Email/Password Authentication.
-- Firestore user profiles and quote/order/contact submissions.
-- Firebase Storage upload for authenticated artwork attachments (PNG/JPG/PDF, max 5 MB).
-- Render Blueprint: static frontend plus a small Node health-check API.
-- Cloudinary migration script for product images. Product pages automatically use Cloudinary URLs from `src/data/cloudinary-images.json`, with local image fallback until migration is completed.
-- SPA rewrite for Render deep links.
+This is the plain HTML, CSS and JavaScript version of the JP Papers website. It does not use React, Vite or a frontend build step.
 
-## 1. Install and run locally
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
-The Firebase web configuration is already filled for project `jp-papers`. It is public client configuration, not a service-account credential.
+## Render
 
-## 2. Enable Firebase services
-In Firebase Console for project `jp-papers`:
-1. Authentication → Sign-in method → enable Email/Password.
-2. Firestore Database → create/enable database.
-3. Storage → get started and create the default bucket.
+Create or update a Render Blueprint from `render.yaml`. The `jp-papers` service is a static site with the repository root as its publish directory. The optional `jp-papers-api` service is retained for the existing `/health` endpoint; the website sends authentication, quote, contact and order data directly to Firebase.
 
-Then publish the included rules:
-```bash
-npm install -g firebase-tools
-firebase login
-firebase use jp-papers
-firebase deploy --only firestore:rules,storage
-```
-The included rules let users read/write only their own profile. Browser clients can create quote/order/contact submissions but cannot read, update or delete them. Admin access must be implemented using a trusted server with Firebase Admin SDK; never expose service-account JSON in the frontend or GitHub.
+If you already have a Render static service, update its build command to `echo "Static site ready"` and publish directory to `.`. Do not use `dist`.
 
-Artwork uploads require a signed-in customer. The current account deletion button deletes the Firebase Auth user and their profile document; submitted business records are intentionally retained and must be handled by an admin/privacy request.
+## Firebase
 
-## 3. Cloudinary product image migration
-The existing product photos stay available locally until they are uploaded. To move them to the Cloudinary account:
-1. In Cloudinary, create an **unsigned upload preset** restricted to the `jp-papers/products` folder.
-2. Set the preset in your shell as `CLOUDINARY_UPLOAD_PRESET` (do not commit secrets).
-3. Run:
-```bash
-CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME CLOUDINARY_UPLOAD_PRESET=YOUR_PRESET npm run images:cloudinary
-```
-The script uploads `public/products/*` and writes the returned secure URLs to `src/data/cloudinary-images.json`. The frontend then uses Cloudinary automatically. The animated loader frames remain local because they are site UI assets, not product photography.
+The public web app configuration is in `firebase-config.js`. It is expected to be public. Do not put Firebase Admin service-account keys in this file or in Git.
 
-## 4. GitHub and Render
-Push the whole project to `https://github.com/creatorspacestudio/JP-PAPERS`.
-In Render, create a Blueprint from that repository and review `render.yaml`. It creates:
-- `jp-papers` static frontend (Vite build, `dist` output, SPA rewrite).
-- `jp-papers-api` Node health endpoint.
+Enable Email/Password in Firebase Authentication. Create a Firestore database and deploy `firestore.rules`. Deploy `storage.rules` if artwork uploads are required.
 
-Set `ALLOWED_ORIGINS` on the API service to the exact deployed frontend origin(s), comma-separated. The storefront currently writes customer submissions directly to Firestore; the API is a scaffold for the later admin/server workflows. Do not add Firebase service-account JSON to the repository.
+Guest quote, contact and order requests are written to `submissions`. Account profiles are stored under `users/{uid}`. Artwork attachments require a signed-in user and are stored under `enquiries/{uid}/`.
 
-## 5. Before public launch
-- Review Firestore/Storage rules in Firebase Console and deploy them.
-- Add admin-only backend endpoints using Firebase Admin SDK and server-side secrets.
-- Configure Cloudinary upload preset and migrate images.
-- Replace blank business contact details in `src/config/business.js`.
-- Test account creation, sign-in, quote request, checkout request, contact form, attachment upload, mobile navigation and deep links on the deployed domain.
-- Confirm all product prices/specifications and legal wording with the business owner.
+## Product images
 
-## Important
-This is an integration-ready release candidate, not a claim of production certification. Firebase project setup, Storage activation, Cloudinary preset, Render deployment, and live end-to-end tests still require account-side actions.
+The current product images are served from the included `products/` directory. To move them to Cloudinary, the project needs the correct Cloudinary account and upload preset; no credentials or upload preset were included in the source archive, so this version does not pretend those images are remotely hosted.
+
+## Local preview
+
+Serve this folder with any static HTTP server. Opening `index.html` directly as a `file://` URL is not supported because the app uses ES modules and Firebase SDK modules over HTTPS.
