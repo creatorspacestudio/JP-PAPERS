@@ -125,3 +125,16 @@ button:disabled,.btn:disabled{opacity:.62;cursor:not-allowed;pointer-events:none
 @keyframes jp-spin{to{transform:rotate(360deg)}}
 .toast{max-width:min(92vw,520px);text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.2)}
 .err.full{grid-column:1/-1}
+
+/* Loader reliability fix: keep the intro visible and prevent the background image from tiling. */
+.loader{background:#ece7e1!important;background-image:none!important;overflow:hidden}
+.loader .lwrap{width:100vw;max-height:58vh;display:grid;place-items:center}
+.loader .lwrap canvas{display:block;width:min(100vw,760px);max-width:100%;height:auto;aspect-ratio:7/4;margin:0;-webkit-mask-image:none;mask-image:none}
+.loader .lw{position:absolute;left:0;right:0;top:auto;bottom:12vh;display:flex;align-items:center;gap:10px;padding:0 16px;pointer-events:none}
+.loader .lnum{font-size:clamp(2rem,10vw,3.2rem);color:#31513b}
+.loader .ltrack{width:min(80vw,420px);height:10px;background:rgba(29,74,44,.14)}
+.loader .ltrack i{background:linear-gradient(90deg,#1d4a2c,#a67c2e)}
+.loader .lmsg{color:#59645b}
+.loader .lline{border-color:#c9c4bb}
+.loader .skip{z-index:2;bottom:18px;color:#31513b;pointer-events:auto}
+@media(min-aspect-ratio:3/2){.loader .lw{bottom:7vh}}

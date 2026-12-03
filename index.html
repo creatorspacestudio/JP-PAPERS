@@ -7,7 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;600&display=swap" media="print" onload="this.media='all'"/>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;600&display=swap"/></noscript>
-<style>html{background:#ece7e1 url(/jp-loader/bg.webp) center/cover}body{margin:0}</style>
+<style>
+html{min-height:100%;background:#ece7e1 url(/jp-loader/bg.webp) center center/cover no-repeat fixed}
+body{margin:0;min-height:100%;background:transparent}
+#boot{background-color:#ece7e1}
+</style>
 </head><body><div id="root"><div id="boot" class="loader"><div class="lw"><div class="lnum" id="bn">0%</div><div class="ltrack"><i id="bb" style="width:0%"></i></div><p class="lmsg">Please wait while the website is loading…</p><span class="lline"></span></div></div></div>
 <script>
 // Starts downloading the loader frames immediately (in parallel with the app JS). Real progress = frames loaded.

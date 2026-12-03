@@ -1,38 +1,112 @@
-import {useEffect,useRef,useState} from 'react'
-const N=48,D=2400 // frames, animation length (ms)
-// Time-based playback: finishes in ~2.5s on any network. Frames not downloaded yet are skipped and the
-// nearest two loaded frames are cross-faded, so slow connections degrade gracefully instead of stalling.
-// The % shown is the real share of frames downloaded (the download starts in index.html).
-export default function Loader({onDone}){
- const ref=useRef(),[pct,setPct]=useState(()=>window.__jp?Math.round(window.__jp.got/N*100):0)
- useEffect(()=>{
-  const J=window.__jp||{got:0,fr:[],load(){}},root=document.documentElement
-  root.classList.add('lock');window.scrollTo(0,0)
-  const c=ref.current,ctx=c.getContext('2d'),W=c.width,H=c.height
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-  let dead=false,t0=0;const start=performance.now()
-  const finish=()=>{if(!dead){dead=true;onDone()}}
-  J.load&&J.load();J.boost&&J.boost();const late=performance.now()>5000 // app took long to arrive: don't make the visitor wait more
-  J.cb=()=>setPct(Math.round(J.got/N*100));J.cb()
-  const near=(i,d)=>{for(let k=i;k>=0&&k<N;k+=d)if(J.fr[k])return k;return -1}
-  const draw=p=>{const a=Math.min(N-1,Math.floor(p)),lo=near(a,-1),hi=near(Math.min(N-1,a+1),1),L=lo>=0?lo:hi
-   if(L<0)return;const M=hi>=0?hi:lo;ctx.globalAlpha=1;ctx.drawImage(J.fr[L],0,0,W,H)
-   if(M!==L){ctx.globalAlpha=Math.max(0,Math.min(1,(p-L)/(M-L)));ctx.drawImage(J.fr[M],0,0,W,H);ctx.globalAlpha=1}}
-  const step=now=>{if(dead)return
-   if(late)return finish()
-   if(now-start>9000)return finish()
-   if(reduce){if(J.fr[N-1]){draw(N-1);return void setTimeout(finish,700)}}
-   else if(near(0,1)>=0){
-    if(!t0)t0=now
-    const p=Math.min(N-1,(now-t0)/D*(N-1));draw(p)
-    if(p>=N-1&&(J.fr[N-1]||now-t0>D+2000))return void setTimeout(finish,350)}
-   requestAnimationFrame(step)}
-  requestAnimationFrame(step)
-  return()=>{dead=true;J.cb=null;root.classList.remove('lock')}
- },[])
- return <div className="loader" onContextMenu={e=>e.preventDefault()} role="status" aria-label="Loading JP Paper & Packaging Industries">
-  <div className="lwrap"><canvas ref={ref} width="672" height="384"/></div>
-  <div className="lw"><div className="lnum">{pct}%</div>
-   <div className="ltrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={pct}><i style={{width:pct+'%'}}/></div>
-   <p className="lmsg">Please wait while the website is loading…</p><span className="lline"/></div>
-  <button className="skip" onClick={onDone}>Skip</button></div>}
+import { useEffect, useRef, useState } from 'react'
+
+const FRAME_COUNT = 48
+const DURATION = 2400
+
+export default function Loader({ onDone }) {
+  const canvasRef = useRef(null)
+  const [progress, setProgress] = useState(() => {
+    const jp = window.__jp
+    return jp ? Math.round((jp.got || 0) / FRAME_COUNT * 100) : 0
+  })
+
+  useEffect(() => {
+    const jp = window.__jp || { got: 0, fr: [], load() {}, boost() {} }
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext?.('2d')
+    let disposed = false
+    let startedAt = 0
+    let raf = 0
+    let finishTimer = 0
+
+    const finish = () => {
+      if (disposed) return
+      disposed = true
+      if (raf) cancelAnimationFrame(raf)
+      if (finishTimer) clearTimeout(finishTimer)
+      jp.cb = null
+      onDone()
+    }
+
+    // Never let a decorative intro block the actual website.
+    finishTimer = window.setTimeout(finish, 3500)
+
+    const updateProgress = () => {
+      if (!disposed) setProgress(Math.min(100, Math.round((jp.got || 0) / FRAME_COUNT * 100)))
+    }
+    jp.cb = updateProgress
+    try {
+      jp.load?.()
+      jp.boost?.()
+    } catch (error) {
+      console.warn('JP Papers loader preload failed:', error)
+    }
+    updateProgress()
+
+    const nearestLoaded = (index, direction) => {
+      for (let i = index; i >= 0 && i < FRAME_COUNT; i += direction) {
+        if (jp.fr?.[i]) return i
+      }
+      return -1
+    }
+
+    const draw = (position) => {
+      if (!ctx) return
+      const current = Math.max(0, Math.min(FRAME_COUNT - 1, Math.floor(position)))
+      const first = nearestLoaded(current, -1)
+      const second = nearestLoaded(Math.min(FRAME_COUNT - 1, current + 1), 1)
+      const fallback = first >= 0 ? first : second
+      if (fallback < 0) return
+      try {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.globalAlpha = 1
+        ctx.drawImage(jp.fr[fallback], 0, 0, canvas.width, canvas.height)
+        if (second >= 0 && second !== fallback) {
+          ctx.globalAlpha = Math.max(0, Math.min(1, position - fallback))
+          ctx.drawImage(jp.fr[second], 0, 0, canvas.width, canvas.height)
+          ctx.globalAlpha = 1
+        }
+      } catch (error) {
+        console.warn('JP Papers loader frame could not be drawn:', error)
+      }
+    }
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const step = (now) => {
+      if (disposed) return
+      if (!startedAt) startedAt = now
+      const elapsed = now - startedAt
+      if (ctx && !reduceMotion) draw((elapsed / DURATION) * (FRAME_COUNT - 1))
+      if (elapsed >= (reduceMotion ? 500 : DURATION)) {
+        finish()
+        return
+      }
+      raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+
+    return () => {
+      disposed = true
+      if (raf) cancelAnimationFrame(raf)
+      if (finishTimer) clearTimeout(finishTimer)
+      jp.cb = null
+    }
+  }, [])
+
+  return (
+    <div className="loader" role="status" aria-label="Loading JP Paper & Packaging Industries">
+      <div className="lwrap">
+        <canvas ref={canvasRef} width="672" height="384" aria-hidden="true" />
+      </div>
+      <div className="lw">
+        <div className="lnum">{progress}%</div>
+        <div className="ltrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}>
+          <i style={{ width: `${progress}%` }} />
+        </div>
+        <p className="lmsg">Preparing JP Paper &amp; Packaging Industries…</p>
+        <span className="lline" />
+      </div>
+      <button className="skip" type="button" onClick={onDone}>Skip intro</button>
+    </div>
+  )
+}
