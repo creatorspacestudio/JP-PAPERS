@@ -1,0 +1,165 @@
+{
+  "categories": [
+    {
+      "id": "kraft",
+      "name": "Custom Kraft Paper Bags",
+      "blurb": "Kraft paper bags made to your size, handle and print requirements."
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping Bags",
+      "blurb": "Carry bags for retail counters, boutiques and gifting."
+    },
+    {
+      "id": "food",
+      "name": "Food Packaging",
+      "blurb": "Paper bags, boxes and wraps for takeaway and food service."
+    }
+  ],
+  "products": [
+    {
+      "id": "brown-kraft-carry-bag-12x10x4",
+      "name": "12 x 10 x 4 Inch Brown Kraft Paper Carry Bag",
+      "cat": "shopping",
+      "price": 4.25,
+      "unit": "Piece",
+      "desc": "Brown kraft paper carry bag with handles, in a 12 x 10 x 4 inch size.",
+      "specs": {
+        "Material type": "Kraft Paper",
+        "Paper GSM": "120 GSM",
+        "Size": "12 x 10 x 4 inch",
+        "Height": "12 in (305 mm)",
+        "Length": "10 in (254 mm)"
+      }
+    },
+    {
+      "id": "8x6x3-printed-carry-bags",
+      "name": "8 x 6 x 3 Inch Printed Carry Bags",
+      "cat": "shopping",
+      "price": 8.25,
+      "unit": "Piece",
+      "desc": "Printed art paper carry bag in an 8 x 6 x 3 inch size.",
+      "specs": {
+        "Paper type": "Art Paper",
+        "Bag size": "8x10 inch",
+        "Size (H x L x G)": "8 x 6 x 3 inch",
+        "Print type": "Offset Print",
+        "Printing": "Printed"
+      }
+    },
+    {
+      "id": "wine-gift-bag",
+      "name": "Printed Gold Color Wine Gift Bag",
+      "cat": "shopping",
+      "price": 12,
+      "unit": "Piece",
+      "desc": "Printed gold color gift bag for a single wine bottle, with rope handle.",
+      "specs": {
+        "Bottle capacity": "1 L",
+        "Bag style": "Single Bottle",
+        "Handle type": "Rope Handle",
+        "Closure type": "Open Top"
+      }
+    },
+    {
+      "id": "white-kraft-paper-bag-10x8x4",
+      "name": "10 x 8 x 4 Inch White Kraft Paper Bags",
+      "cat": "kraft",
+      "price": 110,
+      "unit": "Piece",
+      "desc": "Plain white kraft paper bag in a 10 x 8 x 4 inch size.",
+      "specs": {
+        "Paper material": "White Kraft",
+        "Printing": "Plain",
+        "Size (H x L x G)": "10 x 8 x 4 in",
+        "Paper thickness": "100 GSM"
+      }
+    },
+    {
+      "id": "70-gsm-brown-kraft-paper-bag",
+      "name": "70 GSM Brown Kraft Paper Bag",
+      "cat": "kraft",
+      "price": 100,
+      "unit": "Kg",
+      "desc": "Brown kraft paper bag, gusseted, without handle.",
+      "specs": {
+        "Paper GSM": "70 GSM",
+        "Bag capacity": "Upto 1 kg",
+        "Bag style": "Gusseted Bag",
+        "Paper type": "Kraft Paper",
+        "Handle type": "Without Handle"
+      }
+    },
+    {
+      "id": "100-gsm-brown-paper-bag",
+      "name": "100 GSM Brown Paper Bag",
+      "cat": "kraft",
+      "price": 100,
+      "unit": "Bag",
+      "desc": "Brown kraft paper bag, gusseted, without handle.",
+      "specs": {
+        "Paper GSM": "100 GSM",
+        "Bag capacity": "Upto 1 kg",
+        "Bag style": "Gusseted Bag",
+        "Paper type": "Kraft Paper",
+        "Handle type": "Without Handle"
+      }
+    },
+    {
+      "id": "6x10-brown-kraft-grocery-bag",
+      "name": "6 x 10 Inch Brown Kraft Paper Grocery Bag",
+      "cat": "food",
+      "price": 85,
+      "unit": "Kg",
+      "desc": "Brown kraft paper grocery bag, gusseted, in a 6 x 10 inch size.",
+      "specs": {
+        "Size": "6 x 10 inch",
+        "Bag capacity": "Upto 1 kg",
+        "Bag style": "Gusseted Bag",
+        "Burst factor": "18 BF"
+      }
+    },
+    {
+      "id": "10x6x4-printed-kraft-grocery-bag",
+      "name": "10 x 6 x 4 Inch 100 GSM Printed Kraft Paper Grocery Bag",
+      "cat": "food",
+      "price": 130,
+      "unit": "Kg",
+      "desc": "Printed kraft paper grocery bag, flat style, without handle.",
+      "specs": {
+        "Size": "10 x 6 x 4 inch",
+        "Paper GSM": "100 GSM",
+        "Bag capacity": "Upto 1 kg",
+        "Bag style": "Flat Bag",
+        "Paper type": "Kraft Paper",
+        "Handle type": "Without Handle"
+      }
+    }
+  ],
+  "faqs": [
+    [
+      "Can I get bags in a custom size?",
+      "Custom sizes are a core part of our work. Share your required dimensions in the quote form and we will confirm what is possible."
+    ],
+    [
+      "What printing options are available?",
+      "You can request plain, one-side, two-side or custom printing. Artwork requirements are confirmed during quotation."
+    ],
+    [
+      "What quantities can I order?",
+      "Tell us your approximate quantity in the quote form. Minimum quantities are confirmed in the quotation."
+    ],
+    [
+      "Can I request a sample?",
+      "Mention it in your notes and we will confirm availability when we respond to your enquiry."
+    ],
+    [
+      "Is your food packaging suitable for direct food contact?",
+      "Suitability depends on the product and material. Please state your food type in the quote form so it can be confirmed."
+    ],
+    [
+      "How does the quotation process work?",
+      "Choose a product, select size, material and print, then submit a quote request. We respond with final details and pricing."
+    ]
+  ]
+}
